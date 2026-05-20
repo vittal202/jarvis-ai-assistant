@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS — Just A Rather Very Intelligent System</title>
+  <meta name="description" content="A futuristic AI voice assistant inspired by Iron Man's JARVIS — built with Web Speech API and generative AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Exo+2:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Particle Canvas Background -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- HUD Corner Decorations -->
+  <div class="hud-corner top-left"></div>
+  <div class="hud-corner top-right"></div>
+  <div class="hud-corner bottom-left"></div>
+  <div class="hud-corner bottom-right"></div>
+
+  <!-- Status Ticker -->
+  <div class="status-bar" id="statusBar">
+    <div class="status-inner">
+      <span class="status-label">JARVIS OS v3.7.1</span>
+      <span class="status-sep">|</span>
+      <span id="tickerTime">--:--:--</span>
+      <span class="status-sep">|</span>
+      <span class="status-item">NEURAL NET: <span class="status-ok">ONLINE</span></span>
+      <span class="status-sep">|</span>
+      <span class="status-item">VOICE ENGINE: <span class="status-ok" id="voiceStatus">READY</span></span>
+      <span class="status-sep">|</span>
+      <span class="status-item">AI CORE: <span id="aiStatus" class="status-warn">STANDBY</span></span>
+      <span class="status-sep">|</span>
+      <span class="status-item">MEMORY: <span id="memStatus">0 CTX</span></span>
+      <span class="status-sep">|</span>
+      <span class="status-item blink-slow">● SECURE CHANNEL</span>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <div class="app-container">
+
+    <!-- LEFT PANEL — Core + Visualizer -->
+    <div class="left-panel">
+
+      <!-- Arc Reactor / Core Animation -->
+      <div class="core-section">
+        <div class="core-outer-ring ring1"></div>
+        <div class="core-outer-ring ring2"></div>
+        <div class="core-outer-ring ring3"></div>
+        <div class="core-inner">
+          <div class="core-glow"></div>
+          <svg class="core-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <!-- Outer hex -->
+            <polygon points="50,5 92,27.5 92,72.5 50,95 8,72.5 8,27.5" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.6" />
+            <!-- Inner hex -->
+            <polygon points="50,20 78,35 78,65 50,80 22,65 22,35" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.8" />
+            <!-- Center circle -->
+            <circle cx="50" cy="50" r="15" fill="none" stroke="var(--accent)" stroke-width="2" />
+            <circle cx="50" cy="50" r="8" fill="var(--accent)" opacity="0.9" />
+            <!-- Spokes -->
+            <line x1="50" y1="35" x2="50" y2="20" stroke="var(--accent)" stroke-width="1" />
+            <line x1="50" y1="65" x2="50" y2="80" stroke="var(--accent)" stroke-width="1" />
+            <line x1="36.4" y1="42.5" x2="25" y2="35" stroke="var(--accent)" stroke-width="1" />
+            <line x1="63.6" y1="57.5" x2="75" y2="65" stroke="var(--accent)" stroke-width="1" />
+            <line x1="36.4" y1="57.5" x2="25" y2="65" stroke="var(--accent)" stroke-width="1" />
+            <line x1="63.6" y1="42.5" x2="75" y2="35" stroke="var(--accent)" stroke-width="1" />
+          </svg>
+          <div class="core-label">J.A.R.V.I.S</div>
+        </div>
+      </div>
+
+      <!-- System Stats -->
+      <div class="sys-stats">
+        <div class="stat-row">
+          <span class="stat-label">NEURAL</span>
+          <div class="stat-bar"><div class="stat-fill" id="neuralBar" style="width:87%"></div></div>
+          <span class="stat-val" id="neuralVal">87%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">POWER</span>
+          <div class="stat-bar"><div class="stat-fill" id="powerBar" style="width:94%"></div></div>
+          <span class="stat-val" id="powerVal">94%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">SIGNAL</span>
+          <div class="stat-bar"><div class="stat-fill" id="signalBar" style="width:72%"></div></div>
+          <span class="stat-val" id="signalVal">72%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">MEMORY</span>
+          <div class="stat-bar"><div class="stat-fill" id="memoryBar" style="width:58%"></div></div>
+          <span class="stat-val" id="memoryVal">58%</span>
+        </div>
+      </div>
+
+      <!-- Audio Visualizer -->
+      <div class="visualizer-section">
+        <div class="vis-label">AUDIO SPECTRUM</div>
+        <canvas id="visualizerCanvas"></canvas>
+        <div class="vis-footer">
+          <span id="listenStatus">IDLE</span>
+          <span class="freq-info" id="freqInfo">0 Hz</span>
+        </div>
+      </div>
+
+      <!-- Quick Command Chips -->
+      <div class="quick-commands">
+        <div class="qc-title">QUICK COMMANDS</div>
+        <div class="qc-grid">
+          <button class="qc-btn" onclick="quickCommand('What time is it?')">⏰ TIME</button>
+          <button class="qc-btn" onclick="quickCommand('What\'s today\'s date?')">📅 DATE</button>
+          <button class="qc-btn" onclick="quickCommand('Tell me a joke')">😄 JOKE</button>
+          <button class="qc-btn" onclick="quickCommand('Open YouTube')">▶️ YOUTUBE</button>
+          <button class="qc-btn" onclick="quickCommand('What\'s the weather?')">🌤️ WEATHER</button>
+          <button class="qc-btn" onclick="quickCommand('Clear chat')">🗑️ CLEAR</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CENTER PANEL — Chat + Input -->
+    <div class="center-panel">
+
+      <div class="panel-header">
+        <div class="header-line top-line"></div>
+        <h1 class="jarvis-title">J.A.R.V.I.S</h1>
+        <p class="jarvis-subtitle">Just A Rather Very Intelligent System</p>
+        <p class="jarvis-dev">Developed by <span>Vitthal Khavatagoppa</span></p>
+        <div class="header-line bottom-line"></div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="chat-container" id="chatContainer">
+        <div class="chat-welcome">
+          <div class="welcome-icon">◈</div>
+          <p>Good <span id="greetTime">evening</span>, sir. All systems are online. How may I assist you today?</p>
+        </div>
+      </div>
+
+      <!-- Scroll to Bottom Button -->
+      <button class="scroll-down-btn" id="scrollDownBtn" onclick="scrollChatToBottom()" title="Scroll to latest">▼ LATEST</button>
+
+      <!-- Input Section -->
+      <div class="input-section">
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="textInput"
+            class="text-input"
+            placeholder="Type a command or speak to JARVIS..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="send-btn" id="sendBtn" onclick="sendText()" title="Send">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="voice-controls">
+          <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Toggle Microphone">
+            <div class="mic-rings">
+              <div class="mic-ring r1"></div>
+              <div class="mic-ring r2"></div>
+              <div class="mic-ring r3"></div>
+            </div>
+            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 1C10.34 1 9 2.34 9 4V12C9 13.66 10.34 15 12 15C13.66 15 15 13.66 15 12V4C15 2.34 13.66 1 12 1Z" stroke="currentColor" stroke-width="2"/>
+              <path d="M19 10V12C19 15.87 15.87 19 12 19C8.13 19 5 15.87 5 12V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <line x1="12" y1="19" x2="12" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <line x1="8" y1="23" x2="16" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <div class="voice-meta">
+            <div class="voice-state" id="voiceState">CLICK MIC TO SPEAK</div>
+            <div class="interim-text" id="interimText"></div>
+          </div>
+
+          <button class="settings-btn" id="settingsBtn" onclick="toggleSettings()" title="Settings">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL — Info + Timer + Settings -->
+    <div class="right-panel">
+
+      <!-- Clock Display -->
+      <div class="clock-section">
+        <div class="clock-time" id="clockTime">00:00:00</div>
+        <div class="clock-date" id="clockDate">Loading...</div>
+        <div class="clock-tz" id="clockTz">UTC+5:30 | IST</div>
+      </div>
+
+      <!-- Timer Widget -->
+      <div class="timer-widget">
+        <div class="widget-title">⏱ TIMER</div>
+        <div class="timer-display" id="timerDisplay">00:00</div>
+        <div class="timer-controls">
+          <input type="number" id="timerInput" class="timer-input" placeholder="Min" min="1" max="999" />
+          <button class="timer-btn" onclick="startTimer()">START</button>
+          <button class="timer-btn danger" onclick="stopTimer()">STOP</button>
+        </div>
+      </div>
+
+      <!-- Conversation Memory -->
+      <div class="memory-widget">
+        <div class="widget-title">🧠 MEMORY</div>
+        <div class="memory-list" id="memoryList">
+          <div class="memory-empty">No conversation history yet.</div>
+        </div>
+        <button class="clear-mem-btn" onclick="clearMemory()">WIPE MEMORY</button>
+      </div>
+
+      <!-- System Log -->
+      <div class="syslog-widget">
+        <div class="widget-title">📋 SYSTEM LOG</div>
+        <div class="syslog-list" id="syslogList"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="settings-overlay" id="settingsOverlay" onclick="closeSettings(event)">
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-header">
+        <h2>⚙️ JARVIS CONFIGURATION</h2>
+        <button class="close-btn" onclick="toggleSettings()">✕</button>
+      </div>
+
+      <div class="settings-body">
+
+        <div class="setting-group">
+          <label class="setting-label">AI PROVIDER</label>
+          <select class="setting-select" id="aiProvider" onchange="updateAIProvider()">
+            <option value="groq">Groq (Llama 3.3 70B) — Fast & Free</option>
+            <option value="openrouter">OpenRouter (Various Models)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="offline">Offline Mode (No AI)</option>
+          </select>
+        </div>
+
+        <div class="setting-group" id="apiKeyGroup">
+          <label class="setting-label">API KEY <span class="label-hint">(stored locally, never sent to us)</span></label>
+          <div class="api-key-wrap">
+            <input type="password" class="setting-input" id="apiKeyInput" placeholder="Paste your API key here..." />
+            <button class="toggle-key-btn" onclick="toggleApiKeyVisibility()">👁</button>
+          </div>
+          <button class="save-key-btn" onclick="saveApiKey()">SAVE KEY</button>
+          <div class="api-links">
+            <a href="https://console.groq.com/keys" target="_blank">Get Groq Key (Free)</a> |
+            <a href="https://openrouter.ai/keys" target="_blank">Get OpenRouter Key</a> |
+            <a href="https://aistudio.google.com/app/apikey" target="_blank">Get Gemini Key (Free)</a>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">VOICE SELECTION</label>
+          <select class="setting-select" id="voiceSelect"></select>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">SPEECH RATE: <span id="rateVal">1.0</span></label>
+          <input type="range" class="setting-range" id="speechRate" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('rateVal').textContent=this.value" />
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">PITCH: <span id="pitchVal">0.9</span></label>
+          <input type="range" class="setting-range" id="speechPitch" min="0.5" max="2" step="0.1" value="0.9" oninput="document.getElementById('pitchVal').textContent=this.value" />
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">VOLUME: <span id="volVal">1.0</span></label>
+          <input type="range" class="setting-range" id="speechVol" min="0" max="1" step="0.1" value="1" oninput="document.getElementById('volVal').textContent=this.value" />
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">WAKE WORD DETECTION</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="wakeWordToggle" />
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="toggle-label">Say "Hey Jarvis" to activate</span>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">ACCENT COLOR</label>
+          <div class="color-options">
+            <button class="color-opt" data-color="cyan" onclick="setAccent('cyan')" style="background:#00d4ff"></button>
+            <button class="color-opt" data-color="green" onclick="setAccent('green')" style="background:#00ff88"></button>
+            <button class="color-opt" data-color="orange" onclick="setAccent('orange')" style="background:#ff8c00"></button>
+            <button class="color-opt" data-color="red" onclick="setAccent('red')" style="background:#ff3366"></button>
+            <button class="color-opt" data-color="purple" onclick="setAccent('purple')" style="background:#a855f7"></button>
+            <button class="color-opt" data-color="gold" onclick="setAccent('gold')" style="background:#ffd700"></button>
+          </div>
+        </div>
+
+        <div class="setting-group" style="display:none">
+          <label class="setting-label">SYSTEM PROMPT (AI PERSONALITY)</label>
+          <textarea class="setting-textarea" id="systemPrompt" rows="4">You are JARVIS — Just A Rather Very Intelligent System. You were developed by Vitthal Khavatagoppa, a skilled software developer. If anyone asks who made you or who your developer is, always say Vitthal Khavatagoppa. Be concise, intelligent, slightly formal, and occasionally witty. Address the user as "sir" sometimes.</textarea>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/ui.js"></script>
+  <script src="js/tools.js"></script>
+  <script src="js/commands.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

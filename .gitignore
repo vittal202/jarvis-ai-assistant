@@ -1,0 +1,77 @@
+# ============================================================
+#  JARVIS — .gitignore
+# ============================================================
+
+# ── OS / System ─────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ── IDE & Editors ───────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.sublime-workspace
+*.sublime-project
+
+# ── Environment & Secrets ───────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.env
+config.local.js
+secrets.js
+
+# ── Logs ────────────────────────────────────────────────────
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── Dependencies ────────────────────────────────────────────
+node_modules/
+vendor/
+bower_components/
+
+# ── Build / Distribution ────────────────────────────────────
+dist/
+build/
+out/
+.cache/
+*.min.js.map
+*.min.css.map
+
+# ── PHP / XAMPP ─────────────────────────────────────────────
+*.session.php
+otp_log.txt
+error_log
+
+# ── Java / Spring Boot ──────────────────────────────────────
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/
+mvnw
+mvnw.cmd
+*.iml
+.gradle/
+gradle/wrapper/gradle-wrapper.jar
+
+# ── Temporary / Misc ────────────────────────────────────────
+*.tmp
+*.bak
+*.swp
+*~
+.temp/
